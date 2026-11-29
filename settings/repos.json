@@ -54,6 +54,7 @@
       ],
       "strict": true
     },
+    "jot.nvim": { "checks": ["lint", "test (v0.11.0)", "test (stable)"], "strict": true },
     "woodshed": {
       "checks": ["lint", "test", "commitlint / commitlint", "e2e", "release"],
       "strict": false
