@@ -1,0 +1,51 @@
+name: oxlint
+
+# Lints JavaScript and TypeScript with the repository's own oxlint config, such as .oxlintrc.json:
+#   uses: greylocklabs/.github/.github/workflows/oxlint.yml@v1
+on:
+  workflow_call:
+    inputs:
+      files:
+        description: Files or folders to lint, separated by spaces or newlines; empty lints the whole repository
+        type: string
+        default: ""
+      version:
+        description: The oxlint version to run
+        type: string
+        default: 1.96.0
+      install:
+        description: Run npm ci first, for a config or JS plugins that import the repository's packages
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  oxlint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - if: inputs.install
+        run: npm ci
+
+      - name: Lint JavaScript and TypeScript
+        env:
+          FILES: ${{ inputs.files }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          # oxlint already skips gitignored files and those the config ignores; these catch
+          # dependencies and build output committed by mistake.
+          # shellcheck disable=SC2086
+          npx --yes "oxlint@$VERSION" --format github --no-error-on-unmatched-pattern \
+            --ignore-pattern '**/node_modules/**' \
+            --ignore-pattern '**/dist/**' \
+            --ignore-pattern '**/build/**' \
+            --ignore-pattern '**/coverage/**' \
+            --ignore-pattern '**/*.min.js' \
+            $FILES

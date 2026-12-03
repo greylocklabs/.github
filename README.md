@@ -25,6 +25,11 @@
     spaces or newlines; by default it lints every tracked `.py` file outside virtualenvs and build
     output. Inputs `version`, `plugins` and `python-version` pin flake8, add pip packages such as
     plugins, and choose the Python.
+  - `oxlint.yml` lints JavaScript and TypeScript with the repository's own oxlint config, such as
+    `.oxlintrc.json`. Input `files` names the files or folders to lint, separated by spaces or
+    newlines; by default it lints the whole repository except what git ignores, dependencies and
+    build output. Input `version` pins oxlint, and `install` runs `npm ci` first for a config or
+    plugins that import the repository's packages.
   - `pages.yml` publishes a folder to GitHub Pages. Input `path` defaults to `www`; the caller
     grants `pages: write` and `id-token: write`.
 

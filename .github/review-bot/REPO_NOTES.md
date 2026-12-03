@@ -10,7 +10,7 @@ workflows, and the shared repository settings.
 
 | Path                                                                                     | What it is                                                                   |
 | ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| `.github/workflows/{commitlint,flake8,markdownlint,pages}.yml`                           | Reusable workflows, which the other repos call by the `v1` tag.              |
+| `.github/workflows/{commitlint,flake8,markdownlint,oxlint,pages}.yml`                    | Reusable workflows, which the other repos call by the `v1` tag.              |
 | `.github/workflows/ci.yml`, `code-review.yml`                                            | This repo's own CI and review.                                               |
 | `workflow-templates/`                                                                    | The starting CI workflow GitHub offers new repositories.                     |
 | `settings/repos.json`, `scripts/repo-settings.py`                                        | Each repository's merge settings, security features and main-branch ruleset. |
