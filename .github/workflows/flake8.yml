@@ -1,0 +1,100 @@
+name: flake8
+
+# Lints Python with the repository's own flake8 config (.flake8, setup.cfg, tox.ini or
+# pyproject.toml):
+#   uses: greylocklabs/.github/.github/workflows/flake8.yml@v1
+on:
+  workflow_call:
+    inputs:
+      files:
+        description: Python files or folders to lint, separated by spaces or newlines; empty lints every tracked .py file
+        type: string
+        default: ""
+      version:
+        description: The flake8 version to run
+        type: string
+        default: 7.5.0
+      plugins:
+        description: Extra pip packages to install alongside flake8, such as plugins the config enables
+        type: string
+        default: ""
+      python-version:
+        description: The Python version to run flake8 under
+        type: string
+        default: "3.x"
+
+permissions:
+  contents: read
+
+jobs:
+  flake8:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ inputs.python-version }}
+
+      - name: Install flake8
+        env:
+          VERSION: ${{ inputs.version }}
+          PLUGINS: ${{ inputs.plugins }}
+        run: |
+          packages=("flake8==$VERSION")
+          # flake8 only reads pyproject.toml through this plugin.
+          if [ -f pyproject.toml ] && grep -q '^\[tool\.flake8\]' pyproject.toml; then
+            packages+=(Flake8-pyproject)
+          fi
+          # shellcheck disable=SC2206
+          packages+=($PLUGINS)
+          python -m pip install --disable-pip-version-check "${packages[@]}"
+
+      - name: Lint Python
+        env:
+          FILES: ${{ inputs.files }}
+        run: |
+          paths=()
+          if [ -n "${FILES//[[:space:]]/}" ]; then
+            # Drops deleted files and non-Python files, so a list of changed files can be passed as is.
+            for path in $FILES; do
+              if [ -d "$path" ] || { [ -f "$path" ] && [[ "$path" == *.py ]]; }; then
+                paths+=("$path")
+              fi
+            done
+          else
+            # git skips ignored virtualenvs and build output; the filter catches ones committed by
+            # mistake. The repository's own exclude still applies on top.
+            while IFS= read -r -d '' path; do
+              paths+=("$path")
+            done < <(git ls-files -z -- '*.py' \
+              | grep -zvE '(^|/)(\.?venv|env|node_modules|site-packages|build|dist|\.tox|\.nox|[^/]*\.egg-info)/')
+          fi
+
+          if [ ${#paths[@]} -eq 0 ]; then
+            echo "No Python files to lint."
+            exit 0
+          fi
+
+          cat > "$RUNNER_TEMP/flake8-matcher.json" <<'EOF'
+          {
+            "problemMatcher": [
+              {
+                "owner": "flake8",
+                "pattern": [
+                  {
+                    "regexp": "^(.+?):(\\d+):(\\d+): ([A-Z]+\\d+) (.*)$",
+                    "file": 1,
+                    "line": 2,
+                    "column": 3,
+                    "code": 4,
+                    "message": 5
+                  }
+                ]
+              }
+            ]
+          }
+          EOF
+          echo "::add-matcher::$RUNNER_TEMP/flake8-matcher.json"
+
+          flake8 "${paths[@]}"

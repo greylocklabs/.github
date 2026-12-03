@@ -20,6 +20,11 @@
     commitlint config file, defaults to `commitlint.config.mjs`.
   - `markdownlint.yml` lints Markdown with the repository's own `.markdownlint-cli2.yaml`, like
     the one here, which skips files git ignores. Input `version` pins markdownlint-cli2.
+  - `flake8.yml` lints Python with the repository's own flake8 config in `.flake8`, `setup.cfg`,
+    `tox.ini` or `pyproject.toml`. Input `files` names the files or folders to lint, separated by
+    spaces or newlines; by default it lints every tracked `.py` file outside virtualenvs and build
+    output. Inputs `version`, `plugins` and `python-version` pin flake8, add pip packages such as
+    plugins, and choose the Python.
   - `pages.yml` publishes a folder to GitHub Pages. Input `path` defaults to `www`; the caller
     grants `pages: write` and `id-token: write`.
 
